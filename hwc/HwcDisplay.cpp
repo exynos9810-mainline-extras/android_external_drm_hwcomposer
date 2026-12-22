@@ -628,6 +628,9 @@ HwcDisplay::Error HwcDisplay::SetPowerMode(PowerMode mode) {
   a_args.power_mode = mode;
   if (!enabled) {
     a_args.teardown = true;
+    // Planes left on a CRTC that is being disabled make the commit fail, so
+    // commit an empty composition to release them.
+    a_args.composition = std::make_shared<LayerToPlaneJoiningPlan>();
   }
 
   const bool commit_success = ExecuteAtomicCommit(a_args).has_value();
